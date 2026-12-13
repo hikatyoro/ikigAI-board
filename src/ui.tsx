@@ -53,6 +53,11 @@ export function visibilityText(v: string) {
     .join("・");
 }
 
+export function weekdayJa(d: string) {
+  const [y, m, day] = d.split("-").map(Number);
+  return "日月火水木金土"[new Date(Date.UTC(y, m - 1, day)).getUTCDay()];
+}
+
 export function formatDate(d: string) {
   const [, m, day] = d.split("-").map(Number);
   return `${m}月${day}日`;

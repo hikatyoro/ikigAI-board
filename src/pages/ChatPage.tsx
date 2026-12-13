@@ -26,15 +26,15 @@ export default function ChatPage() {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const [todayCheckin, setTodayCheckin] = useState<Checkin | null>(null);
+  const [home, setHome] = useState<{ today: string; todayCheckin: Checkin | null } | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     api<{ messages: Msg[] }>("listChat")
       .then((r) => setMsgs(r.messages))
       .catch((e) => setError(errMsg(e)));
-    api<{ todayCheckin: Checkin | null }>("getHome")
-      .then((r) => setTodayCheckin(r.todayCheckin))
+    api<{ today: string; todayCheckin: Checkin | null }>("getHome")
+      .then(setHome)
       .catch(() => {});
   }, []);
 
@@ -80,7 +80,7 @@ export default function ChatPage() {
           <div ref={bottom} />
         </div>
 
-        <QuickCheckin initial={todayCheckin} />
+        {home && <QuickCheckin today={home.today} initial={home.todayCheckin} />}
 
         <div className="quick">
           {QUICK.map((q) => (
@@ -107,9 +107,9 @@ export default function ChatPage() {
   );
 }
 
-function QuickCheckin({ initial }: { initial: Checkin | null }) {
+function QuickCheckin({ today, initial }: { today: string; initial: Checkin | null }) {
   const [done, setDone] = useState(false);
-  const ed = useCheckinEditor(initial, () => setDone(true));
+  const ed = useCheckinEditor(today, initial, () => setDone(true));
   return (
     <div className="quick-check">
       <div className="eyebrow">今日の調子</div>

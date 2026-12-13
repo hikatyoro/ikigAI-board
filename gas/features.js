@@ -38,6 +38,19 @@ function canSee_(visibility, allowed) {
   return false;
 }
 
+var EDITABLE_DAYS = 7; // ふりかえりを記録・編集できるのは今日から何日前まで
+
+function addDays_(dateStr, n) {
+  var p = dateStr.split("-").map(Number);
+  var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n));
+  return d.toISOString().slice(0, 10);
+}
+
+function isEditableDate_(dateStr) {
+  var today = todayJst_();
+  return dateStr <= today && dateStr >= addDays_(today, -EDITABLE_DAYS);
+}
+
 function weekStart_(dateStr) {
   var p = dateStr.split("-").map(Number);
   var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
@@ -75,7 +88,8 @@ function handleGetHome_(user) {
     today: today,
     todayCheckin: todays ? checkinOut_(todays) : null,
     checkins: list.slice(0, 30).map(checkinOut_),
-    weeklyQuestion: weeklyQuestion_(ws)
+    weeklyQuestion: weeklyQuestion_(ws),
+    editableDays: EDITABLE_DAYS
   };
 }
 
@@ -86,6 +100,7 @@ function handleListCheckins_(user) {
 function handleSaveCheckin_(user, data) {
   var date = str_(data.date) || todayJst_();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new AppError_("日付の形式が正しくありません");
+  if (!isEditableDate_(date)) throw new AppError_("ふりかえりは" + EDITABLE_DAYS + "日前までの日付で記録できます");
   var patch = {};
   CHECK_ITEMS.forEach(function (k) {
     if (data[k] == null) return;
@@ -148,6 +163,8 @@ function handleGetReflection_(user) {
     question: weeklyQuestion_(ws),
     reflection: r ? reflectionOut_(r) : null,
     todayCheckin: todays ? checkinOut_(todays) : null,
+    recentCheckins: myCheckins_(user.id).filter(function (c) { return c.date >= addDays_(today, -EDITABLE_DAYS); }).map(checkinOut_),
+    editableDays: EDITABLE_DAYS,
     past: past.map(reflectionOut_)
   };
 }

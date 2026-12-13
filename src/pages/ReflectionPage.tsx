@@ -1,18 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { api, Checkin, Reflection } from "../api";
 import { CHECK_ITEMS, ErrorText, MARKS, Spinner, VisibilityPicker, errMsg, formatDate, visibilityText } from "../ui";
-import { TodayCheckin } from "./HomePage";
+import { CheckinEditor } from "./HomePage";
 
 interface Data {
   today: string;
   question: string;
   reflection: Reflection | null;
   todayCheckin: Checkin | null;
+  recentCheckins: Checkin[];
+  editableDays: number;
   past: Reflection[];
 }
 
 export default function ReflectionPage() {
   const [data, setData] = useState<Data | null>(null);
+  const [date, setDate] = useState("");
   const [answer, setAnswer] = useState("");
   const [visibility, setVisibility] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,6 +26,7 @@ export default function ReflectionPage() {
     api<Data>("getReflection")
       .then((d) => {
         setData(d);
+        setDate(d.today);
         setAnswer(d.reflection?.answer || "");
         setVisibility(d.reflection?.visibility || "");
       })
@@ -63,14 +67,17 @@ export default function ReflectionPage() {
             <ErrorText error={error} />
           </section>
 
-          <TodayCheckin
-            title={`${formatDate(data.today)} — 今日のふりかえり`}
-            initial={data.todayCheckin}
-            onSaved={(c) => setData((d) => (d ? { ...d, todayCheckin: c } : d))}
+          <CheckinEditor
+            today={data.today}
+            editableDays={data.editableDays}
+            date={date}
+            onDateChange={setDate}
+            checkins={data.recentCheckins}
+            onSaved={(c) => setData((d) => (d ? { ...d, recentCheckins: [c, ...d.recentCheckins.filter((x) => x.id !== c.id)] } : d))}
           />
         </div>
 
-        <Summary today={data.today} checkin={data.todayCheckin} />
+        <Summary date={date} isToday={date === data.today} checkin={data.recentCheckins.find((c) => c.date === date) || null} />
       </div>
 
       {data.past.length > 0 && (
@@ -89,15 +96,17 @@ export default function ReflectionPage() {
   );
 }
 
-function Summary({ today, checkin }: { today: string; checkin: Checkin | null }) {
+function Summary({ date, isToday, checkin }: { date: string; isToday: boolean; checkin: Checkin | null }) {
   return (
     <section className="summary">
       <div className="summary-stripes" aria-hidden />
-      <h2 className="summary-title">{formatDate(today)} — 今日のまとめ</h2>
+      <h2 className="summary-title">
+        {formatDate(date)} — {isToday ? "今日" : "この日"}のまとめ
+      </h2>
       {checkin?.imageUrl ? <img src={checkin.imageUrl} alt="今日のイラスト" /> : <div className="summary-noimg">ふりかえりを保存すると、ここにイラストができます</div>}
-      <div className="pill">今日いちばん良かったこと</div>
+      <div className="pill">いちばん良かったこと</div>
       <p className="summary-note">{checkin?.note || "まだ書いていません"}</p>
-      <div className="pill">今日の調子</div>
+      <div className="pill">調子</div>
       <div className="summary-marks">
         {CHECK_ITEMS.map((i) => {
           const m = MARKS.find((x) => x.value === checkin?.[i.key]);

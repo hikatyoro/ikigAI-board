@@ -22,7 +22,7 @@
  * ============================================================
  */
 
-var BACKEND_VERSION = "2026-12-14-1";
+var BACKEND_VERSION = "2026-12-14-2";
 
 /** 認証なしで呼べる action */
 var PUBLIC_ACTIONS = {
