@@ -81,9 +81,7 @@ button { font-family: inherit; }
   margin-bottom: 14px;
 }
 .welcome { font-family: "Shippori Mincho", serif; font-size: 22px; letter-spacing: 0.3em; }
-.logo { font-family: "Shippori Mincho", serif; font-size: 44px; letter-spacing: 0.12em; line-height: 1.2; }
-.logo-ai { color: var(--ink); }
-.logo-tree { font-size: 32px; margin-right: 6px; vertical-align: 4px; }
+.logo-img { display: block; width: min(300px, 75%); height: auto; margin: 2px auto 0; mix-blend-mode: multiply; }
 
 /* ===== フォーム ===== */
 .input {
@@ -268,5 +266,4 @@ textarea.input { resize: vertical; }
   .mark { width: 38px; height: 38px; font-size: 17px; }
   .check-label { min-width: 0; width: 100%; }
   .grid2, .steps { grid-template-columns: 1fr; }
-  .logo { font-size: 38px; }
 }

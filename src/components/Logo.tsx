@@ -1,5 +1,6 @@
 import React from "react";
 import banner from "../assets/header.webp";
+import logo from "../assets/ikigai-logo.png";
 
 export function Banner() {
   return <div className="banner" style={{ backgroundImage: `url(${banner})` }} role="img" aria-label="ikigAI のイラスト" />;
@@ -10,12 +11,7 @@ export default function Logo({ welcome = true }: { welcome?: boolean }) {
     <div className="logo-block">
       <Banner />
       {welcome && <div className="welcome">ようこそ</div>}
-      <div className="logo">
-        <span className="logo-tree" aria-hidden>
-          🌳
-        </span>
-        ikig<span className="logo-ai">AI</span>
-      </div>
+      <img className="logo-img" src={logo} alt="ikigAI" />
     </div>
   );
 }
