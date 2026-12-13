@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>ikigAI board 構成図</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif; color: #24312d; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 297mm; height: 210mm; padding: 11mm 13mm 9mm; position: relative; page-break-after: always; overflow: hidden; background: #fbfdfc; }
+  .page:last-child { page-break-after: auto; }
+  .stripe { position: absolute; top: 0; left: 0; right: 0; height: 5mm; background: repeating-linear-gradient(90deg, #5fd0b8 0 22mm, #f7c85a 22mm 44mm, #7fb3ea 44mm 66mm, #f29a9a 66mm 88mm, #b39ae6 88mm 110mm); }
+  h1 { font-size: 23pt; margin: 3mm 0 1mm; letter-spacing: .04em; }
+  h1 small { font-size: 11pt; color: #6d7d78; font-weight: normal; margin-left: 4mm; }
+  .lead { font-size: 10.5pt; color: #55645f; margin: 0 0 5mm; }
+  .foot { position: absolute; bottom: 5mm; right: 13mm; font-size: 8.5pt; color: #8a9893; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 7mm; height: 7mm; border-radius: 50%; color: #fff; font-weight: bold; font-size: 10pt; margin-right: 2mm; }
+
+  /* 全体図 */
+  .arch { display: grid; grid-template-columns: 62mm 14mm 70mm 14mm 1fr; align-items: center; height: 118mm; }
+  .box { border-radius: 5mm; padding: 4mm 5mm; color: #24312d; box-shadow: 0 1.2mm 3mm rgba(30,60,55,.10); }
+  .box h3 { margin: 0 0 1.5mm; font-size: 13pt; display: flex; align-items: center; gap: 2mm; }
+  .box p { margin: 0; font-size: 9.2pt; line-height: 1.55; }
+  .box .tagline { font-size: 8.5pt; font-weight: bold; opacity: .8; margin-bottom: 1mm; }
+  .user { background: linear-gradient(160deg,#fff4d6,#ffe7a8); border: 1.2mm solid #f2b632; }
+  .front { background: linear-gradient(160deg,#e4f6ff,#c8e8fb); border: 1.2mm solid #4a9fd8; margin-top: 6mm; }
+  .api { background: linear-gradient(160deg,#e3f8f1,#c3eedf); border: 1.4mm solid #2f9e8f; height: 110mm; display: flex; flex-direction: column; }
+  .api ul { margin: 2mm 0 0; padding-left: 0; list-style: none; font-size: 9pt; }
+  .api li { background: rgba(255,255,255,.75); border-radius: 2.5mm; padding: 1.3mm 3mm; margin-bottom: 1.5mm; }
+  .api li b { color: #1f7a6e; }
+  .right { display: flex; flex-direction: column; gap: 2.5mm; }
+  .right .box { padding: 3mm 5mm; }
+  .db { background: linear-gradient(160deg,#eaf7e3,#cdeebd); border: 1.2mm solid #48a842; }
+  .drive { background: linear-gradient(160deg,#fff0e6,#ffd9bf); border: 1.2mm solid #f08a3c; }
+  .gemini { background: linear-gradient(160deg,#f1ebff,#ddd0ff); border: 1.2mm solid #8a63e0; }
+  .keys { background: linear-gradient(160deg,#fde9ee,#fbd0db); border: 1.2mm solid #e0607f; }
+  .arrow { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .arrow svg { width: 14mm; }
+  .arrow span { font-size: 7.5pt; color: #55645f; text-align: center; line-height: 1.3; margin-top: 1mm; }
+  .legend { display: flex; gap: 5mm; font-size: 9pt; margin-top: 1mm; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 4mm; height: 4mm; border-radius: 1mm; margin-right: 1.5mm; vertical-align: -.6mm; }
+
+  /* 2ページ目 */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+  .panel { border-radius: 5mm; padding: 4.5mm 5mm; background: #fff; border: .5mm solid #e1ebe7; box-shadow: 0 1mm 3mm rgba(30,60,55,.06); }
+  .panel h2 { font-size: 13.5pt; margin: 0 0 3mm; display: flex; align-items: center; }
+  .tree { font-family: "Consolas", "Yu Gothic", monospace; font-size: 9.6pt; line-height: 1.75; }
+  .tree .f { color: #b46a1f; font-weight: bold; }
+  .tree .s { color: #2c8a3f; font-weight: bold; }
+  .tree .g { color: #1f7a6e; font-weight: bold; }
+  .tree .n { color: #8a9893; font-family: "Yu Gothic UI", sans-serif; font-size: 8.5pt; }
+  .tables { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; }
+  .tbl { border-radius: 3mm; overflow: hidden; font-size: 7.8pt; border: .4mm solid rgba(0,0,0,.06); }
+  .tbl .h { color: #fff; font-weight: bold; padding: 1.4mm 2.5mm; font-size: 9pt; }
+  .tbl .b { background: #fff; padding: 1.5mm 2.5mm; line-height: 1.45; color: #4c5a56; }
+  .tbl .b em { font-style: normal; color: #24312d; font-weight: bold; }
+
+  .vis { display: grid; grid-template-columns: 34mm 1fr; gap: 3mm 4mm; align-items: center; font-size: 9.2pt; }
+  .chip { display: inline-block; border-radius: 99px; padding: .8mm 3.2mm; color: #fff; font-weight: bold; font-size: 9pt; text-align: center; }
+  .flow { display: flex; align-items: center; gap: 1.5mm; flex-wrap: nowrap; font-size: 9pt; }
+  .step { background: #f3f8f6; border-radius: 3mm; padding: 1.5mm 2.4mm; font-size: 8.4pt; border: .4mm solid #d6e7e1; }
+  .step b { display: block; font-size: 9pt; }
+  .to { color: #2f9e8f; font-weight: bold; font-size: 11pt; }
+  .warn { background: #fff4f4; border: .5mm solid #f2a3a3; border-radius: 3mm; padding: 2.5mm 3.5mm; font-size: 9pt; margin-top: 3mm; }
+  .warn b { color: #c84444; }
+
+  .awsstrip { margin-top: 3mm; padding: 3mm 5mm; }
+  .awsstrip h2 { font-size: 11pt; margin-bottom: 2mm; }
+  .awsrow { display: grid; grid-template-columns: repeat(4, auto 6mm auto); align-items: center; gap: 1.5mm; font-size: 8.6pt; }
+  .awsrow .now { background: #eef7f4; border: .4mm solid #bfe1d7; border-radius: 2.5mm; padding: 1.2mm 2mm; text-align: center; }
+  .awsrow .next { background: #fff6e8; border: .4mm solid #f5cf8f; border-radius: 2.5mm; padding: 1.2mm 2mm; text-align: center; margin-right: 3mm; }
+  .awsrow .mid { color: #e39a24; font-weight: bold; text-align: center; }
+  .aws { display: grid; grid-template-columns: 1fr 10mm 1fr; gap: 2mm 2mm; align-items: center; font-size: 9.2pt; }
+  .aws .now, .aws .next { border-radius: 3mm; padding: 2mm 3.5mm; }
+  .aws .now { background: #eef7f4; border: .4mm solid #bfe1d7; }
+  .aws .next { background: #fff6e8; border: .4mm solid #f5cf8f; }
+  .aws .mid { text-align: center; color: #e39a24; font-weight: bold; font-size: 13pt; }
+  table.scope { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  table.scope td { padding: 1.4mm 2mm; border-bottom: .3mm dashed #dce7e3; vertical-align: top; }
+  table.scope td:first-child { width: 7mm; font-size: 11pt; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ==================== 1ページ目 ==================== -->
+<section class="page">
+  <div class="stripe"></div>
+  <h1>ikigAI board 構成図 <small>2026年12月14日 ・ 最初の版</small></h1>
+  <p class="lead">ビジョンボードと同じ道具（React・GitHub Pages・GAS・スプレッドシート・Gemini）で作っています。Supabase・AWS は使っていません。</p>
+
+  <div class="arch">
+    <!-- 左: ユーザーと画面 -->
+    <div>
+      <div class="box user">
+        <div class="tagline">使う人</div>
+        <h3>📱 ユーザー</h3>
+        <p>スマホ・PCのブラウザ。18歳以上（いまは）。家族・メンター・友だちは招待リンクでつながる。</p>
+      </div>
+      <div class="box front">
+        <div class="tagline">画面（フロントエンド）</div>
+        <h3>🖥️ React アプリ</h3>
+        <p><b>GitHub Pages</b> で公開<br>React + TypeScript<br>react-router-dom（#/ 付きURL）<br><br>ホーム / ふりかえり / ボード / メンタリング / チャット / 公開ページ</p>
+      </div>
+    </div>
+
+    <div class="arrow">
+      <svg viewBox="0 0 60 40"><defs><marker id="a1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2f9e8f"/></marker><marker id="a2" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto"><path d="M8,0 L0,4 L8,8 z" fill="#4a9fd8"/></marker></defs><line x1="4" y1="14" x2="54" y2="14" stroke="#2f9e8f" stroke-width="3.5" marker-end="url(#a1)"/><line x1="6" y1="28" x2="56" y2="28" stroke="#4a9fd8" stroke-width="3.5" marker-start="url(#a2)"/></svg>
+      <span>JSON で<br>POST</span>
+    </div>
+
+    <!-- 中央: API -->
+    <div class="box api">
+      <div class="tagline">API（バックエンド）</div>
+      <h3>⚙️ GAS Webアプリ</h3>
+      <p>あなたの Gmail で作成・デプロイ。<b>デプロイは1本だけ</b>（URLは変わらない）。</p>
+      <ul>
+        <li><b>main.js</b> 入口・振り分け（action）</li>
+        <li><b>auth.js</b> ログイン・トークン・18歳チェック</li>
+        <li><b>features.js</b> ふりかえり・ボード・共有・メンター・チャット</li>
+        <li><b>gemini.js</b> 画像生成・文章生成</li>
+        <li><b>db.js</b> スプレッドシートの読み書き<br><span style="font-size:8pt;color:#1f7a6e">← AWS移行時はここだけ差し替え</span></li>
+        <li><b>setup.js</b> フォルダ・シートの初期設定</li>
+      </ul>
+    </div>
+
+    <div class="arrow">
+      <svg viewBox="0 0 60 40"><line x1="4" y1="20" x2="54" y2="20" stroke="#2f9e8f" stroke-width="3.5" marker-end="url(#a1)"/></svg>
+      <span>読む・書く<br>呼び出す</span>
+    </div>
+
+    <!-- 右: 保存先・外部 -->
+    <div class="right">
+      <div class="box db">
+        <h3>📊 スプレッドシート <span style="font-size:9pt;font-weight:normal">ikigAI-board_DB</span></h3>
+        <p>DB の代わり。8タブ（users / checkins / reflections / board_cards / connections / invites / mentors / chat_messages）</p>
+      </div>
+      <div class="box drive">
+        <h3>🗂️ Google ドライブ <span style="font-size:9pt;font-weight:normal">images/</span></h3>
+        <p>ふりかえりごとに生成したイラストを保存。表示用に「リンクを知っている人は閲覧可」。</p>
+      </div>
+      <div class="box gemini">
+        <h3>✨ Gemini API</h3>
+        <p><b>画像:</b> gemini-3.1-flash-image（約15秒）<br><b>チャット:</b> Gemini の文章モデル（約10秒）</p>
+      </div>
+      <div class="box keys">
+        <h3>🔑 APIキー台帳 <span style="font-size:9pt;font-weight:normal">VB_program</span></h3>
+        <p>ビジョンボードと共用。複数キーを順番に使い、混雑したら次のキーへ。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#f2b632"></i>使う人</span>
+    <span><i style="background:#4a9fd8"></i>画面（GitHub Pages）</span>
+    <span><i style="background:#2f9e8f"></i>API（GAS）</span>
+    <span><i style="background:#48a842"></i>データ</span>
+    <span><i style="background:#f08a3c"></i>画像</span>
+    <span><i style="background:#8a63e0"></i>AI</span>
+    <span><i style="background:#e0607f"></i>キー（ビジョンボードと共用）</span>
+  </div>
+  <div class="panel awsstrip">
+    <h2><span class="num" style="background:#e39a24">★</span>AWS に移すときの対応（db.js と API_URL を差し替えるだけで済むように作っています）</h2>
+    <div class="awsrow">
+      <span class="now">GitHub Pages（画面）</span><span class="mid">→</span><span class="next">S3 + CloudFront</span>
+      <span class="now">GAS（API）</span><span class="mid">→</span><span class="next">API Gateway + Lambda</span>
+      <span class="now">スプレッドシート</span><span class="mid">→</span><span class="next">DynamoDB / RDS</span>
+      <span class="now">ドライブ（画像）</span><span class="mid">→</span><span class="next">S3</span>
+    </div>
+  </div>
+  <div class="foot">1 / 2</div>
+</section>
+
+<!-- ==================== 2ページ目 ==================== -->
+<section class="page">
+  <div class="stripe"></div>
+  <h1>置き場所・データ・共有・更新のしかた</h1>
+  <div class="grid2" style="margin-top:4mm">
+    <div>
+      <div class="panel">
+        <h2><span class="num" style="background:#f08a3c">1</span>ドライブの置き場所</h2>
+        <div class="tree">
+<span class="f">📁 新井光さん/</span> <span class="n">（オーナー: ゆかちゃんの会社アカウント）</span><br>
+└ <span class="f">📁 VB_program/</span> <span class="n">（ビジョンボード一式）</span><br>
+&nbsp;&nbsp;&nbsp;├ 🔑 ikigAI_管理（キー・パスコード） <span class="n">← 共用</span><br>
+&nbsp;&nbsp;&nbsp;└ <span class="f">📁 Board_program/</span> <span class="n">（今回の新しいアプリ・オーナー: あなたのGmail）</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├ <span class="g">⚙️ ikigAI-board_API</span> <span class="n">GAS</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├ <span class="s">📊 ikigAI-board_DB</span> <span class="n">スプレッドシート</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├ 📁 images/ <span class="n">生成イラスト</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ 📄 この構成図
+        </div>
+        <p style="font-size:8.8pt;color:#55645f;margin:2mm 0 0">Board_program はあとで「新井光さん」直下へフォルダごと移動してOK（IDは変わらず、そのまま動く）。</p>
+      </div>
+
+      <div class="panel" style="margin-top:5mm">
+        <h2><span class="num" style="background:#48a842">2</span>データ（スプレッドシートのタブ）</h2>
+        <div class="tables">
+          <div class="tbl"><div class="h" style="background:#f2b632">users</div><div class="b"><em>ユーザー</em><br>表示名・生年月日・公開ページID</div></div>
+          <div class="tbl"><div class="h" style="background:#2f9e8f">checkins</div><div class="b"><em>毎日のふりかえり</em><br>◎○△×ー ×5・一言・イラスト</div></div>
+          <div class="tbl"><div class="h" style="background:#4a9fd8">reflections</div><div class="b"><em>今週の問い</em><br>問い・答え</div></div>
+          <div class="tbl"><div class="h" style="background:#e0607f">board_cards</div><div class="b"><em>ボードのカード</em><br>好き・強み・大切・未来</div></div>
+          <div class="tbl"><div class="h" style="background:#8a63e0">connections</div><div class="b"><em>つながり</em><br>誰が誰の記録を見られるか</div></div>
+          <div class="tbl"><div class="h" style="background:#f08a3c">invites</div><div class="b"><em>招待リンク</em><br>1回だけ・14日有効</div></div>
+          <div class="tbl"><div class="h" style="background:#48a842">mentors</div><div class="b"><em>ロールモデル</em><br>5タイプ・閲覧リンク</div></div>
+          <div class="tbl"><div class="h" style="background:#6d7d78">chat_messages</div><div class="b"><em>チャット履歴</em><br>AIとの会話</div></div>
+        </div>
+        <p style="font-size:8.5pt;color:#55645f;margin:2mm 0 0">全タブに id・作成日時・更新日時 → そのままDBのテーブルに移せる形。</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2><span class="num" style="background:#8a63e0">3</span>共有と公開範囲</h2>
+        <div class="vis">
+          <span class="chip" style="background:#6d7d78">自分だけ</span><span>何も選ばなければこれ（最初の状態）</span>
+          <span class="chip" style="background:#f2b632">家族</span><span>招待リンクで「家族」としてつながった人</span>
+          <span class="chip" style="background:#2f9e8f">メンター</span><span>招待した人＋<b>アプリを使っていない先輩</b>には閲覧専用リンク</span>
+          <span class="chip" style="background:#4a9fd8">仲のいい友だち</span><span>招待リンクで「友だち」としてつながった人</span>
+          <span class="chip" style="background:#e0607f">みんな</span><span>公開ページ。<b>ログインしていない人も</b>見られる</span>
+        </div>
+        <p style="font-size:8.8pt;color:#55645f;margin:2.5mm 0 0">カード・ふりかえり・今週の問いの<b>1件ずつ</b>に、見せる相手を複数選べる。18歳未満は今は登録不可（生年月日で判定）。</p>
+      </div>
+
+      <div class="panel" style="margin-top:5mm">
+        <h2><span class="num" style="background:#4a9fd8">4</span>更新のしかた</h2>
+        <div class="flow">
+          <span class="step"><b>画面を直す</b>src/</span><span class="to">→</span>
+          <span class="step"><b>git push</b>main</span><span class="to">→</span>
+          <span class="step"><b>GitHub Actions</b>自動ビルド</span><span class="to">→</span>
+          <span class="step"><b>GitHub Pages</b>公開</span>
+        </div>
+        <div class="flow" style="margin-top:2.5mm">
+          <span class="step"><b>APIを直す</b>gas/</span><span class="to">→</span>
+          <span class="step"><b>npm run gas:deploy</b>push＋同じデプロイを更新</span><span class="to">→</span>
+          <span class="step"><b>URLそのまま</b>画面はそのまま動く</span>
+        </div>
+        <div class="warn"><b>⚠ GASエディタの「新しいデプロイ」は押さない。</b> URLが変わり、画面とつながらなくなります（ビジョンボードで起きたトラブル対策）。</div>
+      </div>
+
+</div>
+    </div>
+  </div>
+  <div class="foot">2 / 2</div>
+</section>
+</body>
+</html>
