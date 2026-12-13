@@ -17,8 +17,8 @@ const QUICK = [
 ];
 
 const GREETING: Msg[] = [
-  { id: "g1", role: "model", text: "こんにちは。話すだけでOK。" },
-  { id: "g2", role: "model", text: "記号タップだけでも記録になるよ。" },
+  { id: "g1", role: "model", text: "こんにちは。今日のことを、話せる範囲でお聞かせください。" },
+  { id: "g2", role: "model", text: "下の記号を選ぶだけでも、ふりかえりとして記録できます。" },
 ];
 
 export default function ChatPage() {
@@ -96,7 +96,7 @@ export default function ChatPage() {
             send(text);
           }}
         >
-          <input className="input" placeholder="一言でOK — 例：今日は散歩に出られた" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} />
+          <input className="input" placeholder="短い一言でもかまいません（例：今日は散歩に出られた）" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} />
           <button className="btn primary" disabled={sending || !text.trim()}>
             送信
           </button>

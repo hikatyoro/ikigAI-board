@@ -54,7 +54,7 @@ export default function ReflectionPage() {
           <section className="card highlight">
             <span className="eyebrow">今週の問い</span>
             <h2 className="question">{data.question}</h2>
-            <textarea className="input" rows={3} placeholder="一言でOK — 例：友だちとランチで笑った" value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={1000} />
+            <textarea className="input" rows={3} placeholder="短い一言でもかまいません（例：友だちとランチで笑った）" value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={1000} />
             <VisibilityPicker value={visibility} onChange={setVisibility} />
             <button className="btn primary" onClick={save} disabled={busy || !answer.trim()}>
               {busy ? "保存しています…" : "答えを保存"}

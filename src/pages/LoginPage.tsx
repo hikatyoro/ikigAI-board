@@ -72,7 +72,7 @@ export default function LoginPage() {
       <p className="login-lead">
         毎日のふりかえりから、
         <br />
-        自分らしい未来を見つけよう。
+        自分らしい未来を見つけるために。
       </p>
 
       {GOOGLE_CLIENT_ID && (

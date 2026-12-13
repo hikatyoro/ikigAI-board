@@ -34,8 +34,8 @@ export default function ProfilePage() {
       <div className="login">
         <Logo welcome={false} />
         <div className="card">
-          <h2 className="card-title">ごめんなさい</h2>
-          <p>ikigAI は、いまは18歳以上の方を対象にしています。もう少し大きくなったら、また来てくださいね。</p>
+          <h2 className="card-title">ご利用いただけません</h2>
+          <p>ikigAI は、現在18歳以上の方を対象としています。18歳になりましたら、あらためてご利用ください。</p>
           <button className="btn block" onClick={logout}>
             はじめの画面にもどる
           </button>

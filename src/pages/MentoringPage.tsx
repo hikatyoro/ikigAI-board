@@ -52,7 +52,7 @@ export default function MentoringPage() {
     <div className="page">
       <section className="hero">
         <h1>メンタリング</h1>
-        <p>身近な先輩とつながろう。</p>
+        <p>身近な先輩とのつながりを育てます。</p>
       </section>
 
       <div className="steps">
@@ -79,7 +79,7 @@ export default function MentoringPage() {
         </div>
         <p className="sub-title">② その人のことを書く</p>
         <div className="grid2">
-          <input className="input" placeholder="名前（ニックネームでOK）" value={form.name} onChange={set("name")} maxLength={40} />
+          <input className="input" placeholder="名前（ニックネームでもかまいません）" value={form.name} onChange={set("name")} maxLength={40} />
           <input className="input" placeholder="関係（例：部活の先輩、叔母）" value={form.relationship} onChange={set("relationship")} maxLength={60} />
         </div>
         <textarea className="input" rows={2} placeholder="すごいと思うところ" value={form.admire} onChange={set("admire")} maxLength={300} />

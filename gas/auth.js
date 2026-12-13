@@ -61,7 +61,7 @@ function handleSaveProfile_(user, data) {
     var birthDate = str_(data.birthDate);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) throw new AppError_("生年月日を入れてください");
     if (ageOn_(birthDate, todayJst_()) < MIN_AGE) {
-      throw new AppError_("いまは18歳以上の方が対象です。ごめんなさい。", "UNDER_AGE");
+      throw new AppError_("現在、18歳以上の方を対象としています。", "UNDER_AGE");
     }
     patch.birthDate = birthDate;
   }
